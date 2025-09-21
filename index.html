@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Untuk Iman — Dari Muna 🤍</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Quicksand:wght@400;600;700&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        /* =========================================================
+       THEME
+    ========================================================== */
+        :root {
+            --bg-gray: #484b4d;
+            /* latar abu-abu */
+            --text: #0B1821;
+            /* teks utama */
+            --muted: #5B6573;
+            /* teks sekunder */
+            --line: rgba(10, 15, 20, .10);
+            /* garis halus */
+            --accent: #7B9F6E;
+            /* aksen hangat */
+            --shadow: 0 14px 40px rgba(0, 0, 0, .16);
+            --glass: rgba(255, 255, 255, .65);
+            /* panel kaca terang */
+            --btn-bg: linear-gradient(180deg, rgba(255, 255, 255, .98), rgba(255, 255, 255, .78));
+        }
+
+        /* =========================================================
+       RESET & BASE
+    ========================================================== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html,
+        body {
+            min-height: 100%
+        }
+
+        body {
+            background: var(--bg-gray);
+            color: var(--text);
+            font-family: Quicksand, system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        img {
+            display: block;
+            max-width: 100%
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px
+        }
+
+        /* =========================================================
+       CENTERED PHOTO STACK  (bukan grid lagi)
+       - foto berada di tengah (center)
+       - menyebar dari atas ke bawah sepanjang dokumen
+       - ikut scroll, tetap di belakang konten
+    ========================================================== */
+        .photo-stack {
+            position: absolute;
+            /* ikut scroll */
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            /* center horizontal */
+            width: 100vw;
+            height: var(--doc-h, 100vh);
+            /* di-set via JS agar sepanjang konten */
+            z-index: 0;
+            /* paling belakang layer konten */
+            pointer-events: none;
+        }
+
+        .bg-photo {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%) scale(1);
+            /* center & bisa discale */
+            width: min(1200px, 86vw);
+            /* besar di desktop */
+            max-width: none;
+            border-radius: 24px;
+            object-fit: cover;
+            box-shadow:
+                0 18px 48px rgba(0, 0, 0, .28),
+                0 10px 24px rgba(255, 255, 255, .08) inset;
+            opacity: .55;
+            /* cukup terlihat di belakang panel */
+            filter: saturate(1.05) contrast(1.02);
+            animation: fadeInPhoto 1.1s ease forwards, slowFloat 10s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+
+        /* Sedikit variasi size/float antar foto biar hidup */
+        .bg-photo.var1 {
+            transform: translateX(-50%) scale(1.04)
+        }
+
+        .bg-photo.var2 {
+            transform: translateX(-50%) scale(1.08)
+        }
+
+        .bg-photo.var3 {
+            transform: translateX(-50%) scale(1.02)
+        }
+
+        .bg-photo.var4 {
+            transform: translateX(-50%) scale(1.06)
+        }
+
+        .bg-photo.var5 {
+            transform: translateX(-50%) scale(1.1)
+        }
+
+        @keyframes fadeInPhoto {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: .55
+            }
+        }
+
+        @keyframes slowFloat {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0) scale(1)
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(-10px) scale(1)
+            }
+        }
+
+        /* =========================================================
+       LOVE PARTICLES (di depan foto, di bawah panel)
+    ========================================================== */
+        #hearts {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -24px;
+            color: #fff;
+            text-shadow: 0 0 6px rgba(255, 255, 255, .65);
+            font-size: 14px;
+            opacity: .9;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .15));
+            animation: heartFloat linear forwards;
+            will-change: transform, opacity;
+        }
+
+        @keyframes heartFloat {
+            0% {
+                transform: translateY(0) translateX(0) scale(1);
+                opacity: 0
+            }
+
+            10% {
+                opacity: 1
+            }
+
+            90% {
+                opacity: .9
+            }
+
+            100% {
+                transform: translateY(-110vh) translateX(var(--drift, 0px)) scale(1.15);
+                opacity: 0
+            }
+        }
+
+        /* =========================================================
+       SECTIONS / PANELS
+    ========================================================== */
+        .page-wrap {
+            position: relative;
+            min-height: 100vh
+        }
+
+        section {
+            position: relative;
+            min-height: 88vh;
+            padding: 56px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-top: 1px solid var(--line);
+            z-index: 2;
+            /* panel di atas hearts & foto */
+            background: transparent;
+        }
+
+        .panel {
+            width: min(980px, 92vw);
+            background: var(--glass);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: clamp(20px, 4.5vw, 30px);
+            backdrop-filter: blur(10px) saturate(120%);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity .8s ease, transform .8s ease;
+        }
+
+        .panel.show {
+            opacity: 1;
+            transform: none
+        }
+
+        .title {
+            font-family: "Playfair Display", serif;
+            font-size: clamp(1.6rem, 4vw, 2.6rem);
+            letter-spacing: .2px;
+            margin: 0 0 10px 0;
+        }
+
+        .muted {
+            color: var(--muted);
+            margin-top: 8px
+        }
+
+        .pesan {
+            display: flex;
+            flex-direction: column;
+            gap: 20px
+        }
+
+        /* =========================================================
+       TEXT REVEAL per baris
+    ========================================================== */
+        .para {
+            margin: 16px 0;
+            font-size: 1.05rem;
+            text-align: justify;
+            text-justify: inter-word;
+        }
+
+        .line {
+            display: block;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity .5s ease, transform .5s ease;
+        }
+
+        .line.show {
+            opacity: 1;
+            transform: none
+        }
+
+        .dot {
+            color: var(--accent)
+        }
+
+        /* =========================================================
+       BUTTONS & tombol “Susah” menghindar
+    ========================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: .72rem 1.1rem;
+            min-width: 118px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--btn-bg);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, .08);
+            cursor: pointer;
+            user-select: none;
+            transition: transform .2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px)
+        }
+
+        .choice-grid {
+            display: grid;
+            gap: 8px;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto;
+            grid-template-areas: "A B" "C D";
+            justify-items: center;
+            align-items: center;
+            width: min(340px, 92vw);
+            margin: 14px auto 0;
+        }
+
+        .area-A {
+            grid-area: A
+        }
+
+        .area-B {
+            grid-area: B
+        }
+
+        .area-C {
+            grid-area: C
+        }
+
+        .area-D {
+            grid-area: D
+        }
+
+        /* =========================================================
+       RESPONSIVE — foto super besar & tetap center di HP
+    ========================================================== */
+        @media (max-width:540px) {
+            .bg-photo {
+                width: min(1300px, 150vw);
+                /* BESAR di HP (1.5× lebar layar) */
+                opacity: .62;
+                /* sedikit lebih jelas agar terlihat */
+                border-radius: 20px;
+                animation: fadeInPhoto .9s ease forwards, slowFloat 9s ease-in-out infinite;
+            }
+
+            .panel {
+                width: min(920px, 94vw)
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-wrap">
+        <!-- =======================
+         CENTERED PHOTO STACK
+         (atur posisi vertikal via style="top:%")
+    ======================== -->
+        <div class="photo-stack" aria-hidden="true">
+            <!-- Sesuaikan src dengan fotomu. top% menyebar sepanjang halaman -->
+            <img class="bg-photo var1" style="top: 2%;" src="photo/IMG-20250921-WA0005.jpg" alt="foto-1" />
+            <img class="bg-photo var2" style="top: 22%;" src="photo/IMG-20250921-WA0004.jpg" alt="foto-2" />
+            <img class="bg-photo var3" style="top: 42%;" src="photo/IMG-20250921-WA0003.jpg" alt="foto-3" />
+            <img class="bg-photo var4" style="top: 62%;" src="photo/IMG-20250921-WA0002.jpg" alt="foto-4" />
+            <img class="bg-photo var5" style="top: 82%;" src="photo/IMG-20250921-WA0001.jpg" alt="foto-5" />
+        </div>
+
+        <!-- LOVE PARTICLES -->
+        <div id="hearts" aria-hidden="true"></div>
+
+        <!-- =======================================================
+         SECTION 1 — Pembuka
+    ======================================================== -->
+        <section id="s1" class="pesan">
+            <div class="panel">
+                <h2 class="title">Untuk Sahabatku — pelan-pelan kita kuat lagi 🤍</h2>
+
+                <div class="para">
+                    <span class="line">Aku tahu hari-hari ini berat. <span class="dot">•</span></span>
+                    <span class="line">Kita boleh berhenti sebentar, menarik napas, lalu melangkah lagi. <span
+                            class="dot">•</span></span>
+                </div>
+                <div class="para">
+                    <span class="line">Tenang ya, hari ini kita istirahat sejenak. <span class="dot">•</span></span>
+                    <span class="line">Besok kita coba langkah kecil lagi. <span class="dot">•</span></span>
+                    <span class="line">Aku percaya kamu bisa. <span class="dot">•</span></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =======================================================
+         SECTION 2 — Pesan Panjang dari Muna untuk Iman
+    ======================================================== -->
+        <section id="pesan" class="pesan">
+            <div class="panel">
+                <h2 class="title">Untuk Iman 🌸 Dari Muna 🤍</h2>
+                <div class="para">
+                    <span class="line">Iman kuat, iman tangguh! 💪✨ <span class="dot">•</span></span>
+                    <span class="line">Iman bisa melewati ini semua. Jangan pernah merasa sendiri. 🫂 <span
+                            class="dot">•</span></span>
+                    <span class="line">Jangan pernah ragu buat cerita — banyak banget yang peduli sama iman, termasuk
+                        aku 💞💞. <span class="dot">•</span></span>
+                    <span class="line">Iman itu berharga, iman itu istimewa 🌷. <span class="dot">•</span></span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="para">
+                    <span class="line">Jangan ragu untuk merasa sedih 😢, jangan takut kalau air mata jatuh 😭. <span
+                            class="dot">•</span></span>
+                    <span class="line">Nangis itu bukan tanda lemah, tapi tanda kalau hati iman masih hidup 💖. <span
+                            class="dot">•</span></span>
+                    <span class="line">Biarin saja air mata mengalir, lampiasin semua kesedihan 🍃, <span
+                            class="dot">•</span></span>
+                    <span class="line">karena setelah badai selalu ada pelangi 🌈✨. <span class="dot">•</span></span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="para">
+                    <span class="line">Akeh sing peduli imannn 💞🫂, bantoni iman karo dukung iman ❣. <span
+                            class="dot">•</span></span>
+                    <span class="line">Sayang imann 💖, aja ragu jaluk tulung bantuan 💐, <span
+                            class="dot">•</span></span>
+                    <span class="line">atau ngomong karo aku kapan pun iman butuh. <span class="dot">•</span></span>
+                    <span class="line">Jangan dipendem bae yah imann 🍃, inget iman ora dewekan 🍃✨. <span
+                            class="dot">•</span></span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="para">
+                    <span class="line">Aku tau kamu kuat 💪, tapi ngga papa kalo mau rapuh 🌙. <span
+                            class="dot">•</span></span>
+                    <span class="line">Kadang kita harus jatuh dulu biar bisa bangkit lebih tinggi 🌄. <span
+                            class="dot">•</span></span>
+                    <span class="line">Aku akan selalu temenin iman 🤍, <span class="dot">•</span></span>
+                    <span class="line">biar iman nggak merasa sendirian sama sekali 🌸🫂. <span
+                            class="dot">•</span></span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="para">
+                    <span class="line">Kalau iman capek, istirahatlah sebentar 🌿. <span class="dot">•</span></span>
+                    <span class="line">Kalau iman takut, pegang tanganku 🫶. <span class="dot">•</span></span>
+                    <span class="line">Aku ada di sini, bukan cuma untuk senyum bareng, <span
+                            class="dot">•</span></span>
+                    <span class="line">tapi juga untuk nangis bareng 😭. <span class="dot">•</span></span>
+                    <span class="line">Kita jalanin semua ini pelan-pelan, ga usah buru-buru 🍀. <span
+                            class="dot">•</span></span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="para">
+                    <span class="line">Mungkin sekarang rasanya berat banget 💔, tapi percayalah iman bisa melewatinya
+                        ✨. <span class="dot">•</span></span>
+                    <span class="line">Iman itu sosok yang penuh cahaya 🌟, <span class="dot">•</span></span>
+                    <span class="line">aku percaya suatu saat iman bakal tersenyum lega lagi 😊. <span
+                            class="dot">•</span></span>
+                    <span class="line">Jangan lupa, tiap langkah kecil yang iman ambil itu bukti keberanian 💫. <span
+                            class="dot">•</span></span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="para">
+                    <span class="line">Kalau ada apa-apa, jangan simpen sendiri yah 🙏. <span
+                            class="dot">•</span></span>
+                    <span class="line">Cari aku aja 🤍, aku siap kapanpun iman butuh. <span class="dot">•</span></span>
+                    <span class="line">Aku bakal dengerin tanpa nge-judge, <span class="dot">•</span></span>
+                    <span class="line">bakal rangkul iman dengan doa dan perhatian 🌹. <span class="dot">•</span></span>
+                    <span class="line">Kamu nggak sendiri, iman selalu punya aku 🫂💞. <span class="dot">•</span></span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="para">
+                    <span class="line">Ingatlah, badai pasti reda ⛅. Setelah gelap selalu ada terang 🌤. <span
+                            class="dot">•</span></span>
+                    <span class="line">Iman mungkin merasa rapuh sekarang, tapi dari sini iman akan tumbuh lebih kuat,
+                        lebih indah 🌱✨. <span class="dot">•</span></span>
+                    <span class="line">Aku percaya sama iman, dan aku bakal terus ada untuk iman 💕🌸. <span
+                            class="dot">•</span></span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="para">
+                    <span class="line">Jadi jangan takut terlihat lemah 🕊, jangan merasa sendirian 🌷. <span
+                            class="dot">•</span></span>
+                    <span class="line">Aku, Muna, selalu ada. Kita lewati ini sama-sama 🤍. <span
+                            class="dot">•</span></span>
+                    <span class="line">Sayang imannn ❣ ayo tetap semangat, pelan-pelan kita temukan senyum itu lagi
+                        🌺😊. <span class="dot">•</span></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =======================================================
+         SECTION 3 — Pertanyaan + Tombol
+    ======================================================== -->
+        <section id="s3">
+            <div class="panel">
+                <h2 class="title">Harus semangat lagi dong, mau kan?</h2>
+
+                <div class="para">
+                    <span class="line">Jawab jujur ya. Kalau hatimu masih berat, tak apa — aku tetap ada. <span
+                            class="dot">•</span></span>
+                    <span class="line">Tapi kalau siap, ayo kita mulai dari langkah kecil hari ini. <span
+                            class="dot">•</span></span>
+                </div>
+
+                <div class="choice-grid" id="choiceGrid">
+                    <a id="btnYes" class="btn area-A" href="#" target="_blank" rel="noopener">Semangat</a>
+                    <button id="btnHard" class="btn area-B" type="button"
+                        aria-label="Susah (tombol menghindar)">Susah</button>
+                </div>
+
+                <p class="muted">Kalau tombol “Susah” lincah, itu kode halus dariku: ayo pilih semangat dulu. 🫶</p>
+            </div>
+        </section>
+
+        <!-- =======================================================
+         SECTION 4 — Penutup
+    ======================================================== -->
+        <section id="s4">
+            <div class="panel">
+                <h2 class="title">Aku siap kapan pun kamu mau cerita 🤍</h2>
+                <div class="para">
+                    <span class="line">Tak perlu jawaban cepat. Hari ini cukup pegang tanganku 🫂. <span
+                            class="dot">•</span></span>
+                    <span class="line">Besok kita cari sinar kecil di ujung hari 🌤. <span class="dot">•</span></span>
+                    <span class="line">Aku di sini, selalu untukmu. <span class="dot">•</span></span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* -------------------------------------------------------
+           WhatsApp (tombol “Semangat”)
+        ------------------------------------------------------- */
+        const PHONE_NUMBER = "+6282315581361"; // ganti nomor tujuan (format internasional, tanpa spasi)
+        const WA_MESSAGE = "*SEMANGAT DONG MUNA*🤍";
+        const btnYes = document.getElementById('btnYes');
+        if (btnYes) {
+            btnYes.href = `https://wa.me/${PHONE_NUMBER.replace(/[^\d+]/g, '')}/?text=${encodeURIComponent(WA_MESSAGE)}`;
+        }
+
+        /* -------------------------------------------------------
+           Reveal panel saat masuk layar
+        ------------------------------------------------------- */
+        const panels = document.querySelectorAll('.panel');
+        const panelIO = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+        }, { threshold: .2 });
+        panels.forEach(p => panelIO.observe(p));
+
+        /* -------------------------------------------------------
+           REVEAL PER BARIS (line-by-line)
+        ------------------------------------------------------- */
+        function revealLines(container) {
+            const lines = Array.from(container.querySelectorAll('.line'));
+            let delay = 0;
+            lines.forEach(ln => {
+                setTimeout(() => ln.classList.add('show'), delay);
+                delay += 320;
+            });
+        }
+        const paras = document.querySelectorAll('.para');
+        const lineIO = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    const el = e.target;
+                    if (!el.dataset.revealed) {
+                        el.dataset.revealed = "1";
+                        revealLines(el);
+                    }
+                }
+            });
+        }, { threshold: .35 });
+        paras.forEach(p => lineIO.observe(p));
+
+        /* -------------------------------------------------------
+           Tombol "Susah" kabur
+        ------------------------------------------------------- */
+        const hardBtn = document.getElementById('btnHard');
+        const areas = ['A', 'B', 'C', 'D'];
+        const classes = { A: 'area-A', B: 'area-B', C: 'area-C', D: 'area-D' };
+        let currentArea = 'B';
+        function setArea(area) {
+            if (!hardBtn) return;
+            hardBtn.classList.remove(classes[currentArea]);
+            hardBtn.classList.add(classes[area]);
+            currentArea = area;
+        }
+        function moveHard() {
+            const candidates = areas.filter(a => a !== currentArea && a !== 'A'); // jangan ke A
+            const next = candidates[Math.floor(Math.random() * candidates.length)];
+            setArea(next);
+        }
+        if (hardBtn) {
+            ['mouseenter', 'focus', 'click', 'touchstart'].forEach(ev => {
+                hardBtn.addEventListener(ev, (e) => { e.preventDefault?.(); moveHard(); }, { passive: false });
+            });
+            const grid = document.getElementById('choiceGrid') || document;
+            grid.addEventListener('mousemove', (e) => {
+                const r = hardBtn.getBoundingClientRect();
+                const dx = e.clientX - (r.left + r.width / 2);
+                const dy = e.clientY - (r.top + r.height / 2);
+                if (Math.hypot(dx, dy) < 60) moveHard();
+            }, { passive: true });
+        }
+
+        /* -------------------------------------------------------
+           Partikel Love Putih
+        ------------------------------------------------------- */
+        const heartsLayer = document.getElementById('hearts');
+        const MAX_HEARTS = 42;
+        const SPAWN_EVERY = 320;
+
+        function spawnHeart() {
+            if (!heartsLayer) return;
+            if (heartsLayer.childElementCount >= MAX_HEARTS) return;
+
+            const span = document.createElement('span');
+            span.className = 'heart';
+            span.textContent = '♥';
+
+            const left = Math.random() * 100;
+            const dur = 7 + Math.random() * 7;
+            const size = 12 + Math.random() * 20;
+            const drift = (Math.random() * 120 - 60) + 'px';
+            const delay = Math.random() * 1.2;
+
+            span.style.left = left + 'vw';
+            span.style.fontSize = size + 'px';
+            span.style.animationDuration = dur + 's';
+            span.style.animationDelay = delay + 's';
+            span.style.setProperty('--drift', drift);
+
+            span.addEventListener('animationend', () => span.remove());
+            heartsLayer.appendChild(span);
+        }
+        for (let i = 0; i < MAX_HEARTS / 2; i++) { setTimeout(spawnHeart, Math.random() * 1500); }
+        setInterval(spawnHeart, SPAWN_EVERY);
+
+        /* -------------------------------------------------------
+           Hitung tinggi dokumen -> untuk tinggi photo-stack
+        ------------------------------------------------------- */
+        function setDocHeight() {
+            const h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+            document.documentElement.style.setProperty('--doc-h', h + 'px');
+        }
+        setDocHeight();
+        window.addEventListener('resize', setDocHeight);
+        new MutationObserver(setDocHeight).observe(document.body, { subtree: true, childList: true });
+    </script>
+</body>
+
+</html>
